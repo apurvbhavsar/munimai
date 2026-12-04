@@ -1,0 +1,5 @@
+.git
+adk_agent
+tests
+__pycache__
+*.md

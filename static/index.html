@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MunimAI – voice khata agent on Gemini Live</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">M</div>
+    <div>
+      <div class="name">Munim<span>AI</span></div>
+      <div class="tag">Bolo. Hisaab ho gaya. · Gemini Live voice agent for Bharat's counters</div>
+    </div>
+  </div>
+  <div class="hstats">
+    <span id="status" class="pill off">Offline</span>
+    <span id="latency" class="pill lat" title="Time from end of your speech to first audio reply">⚡ — ms</span>
+    <span id="model" class="pill muted">model —</span>
+  </div>
+</header>
+
+<main>
+  <!-- Conversation -->
+  <section class="card convo">
+    <div class="card-h">
+      <h2>Counter</h2>
+      <label class="noise" title="Mixes synthetic shop noise into the mic stream to test robustness">
+        <input type="checkbox" id="noise"> Simulate shop noise
+        <input type="range" id="noiseLevel" min="0" max="100" value="45">
+      </label>
+    </div>
+    <div id="transcript" class="transcript">
+      <div class="hint">
+        <b>Try saying</b>
+        <ul>
+          <li>“Sharma ji ko 5 litre Fortune tel aur do Parle-G udhaar… nahi nahi, teen Parle-G.”</li>
+          <li>“Verma Stores ko 2 bag atta udhaar likh do.” <i>(over limit → owner approval)</i></li>
+          <li>“Gupta ji ne 2000 UPI se diye.”</li>
+          <li>“Kiska paisa 30 din se zyada baaki hai? Sabko reminder bhej do.”</li>
+          <li>“Last wala cancel karo.” · “Aaj ka hisaab batao.”</li>
+        </ul>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="mic" class="mic" aria-label="Start talking"><span class="ring"></span><span class="lbl">Tap to start</span></button>
+      <div class="meter"><div id="level"></div></div>
+      <form id="textForm" class="textrow">
+        <input id="textIn" placeholder="…or type (for quiet rooms)" autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Trace -->
+  <section class="card trace">
+    <div class="card-h"><h2>Agent action trace</h2><button id="reset" class="ghost">Reset demo</button></div>
+    <div class="metrics" id="metrics"></div>
+    <ol id="events" class="events"></ol>
+  </section>
+
+  <!-- Business panels -->
+  <section class="card biz">
+    <div class="tabs" id="tabs">
+      <button data-t="khata" class="on">Khata</button>
+      <button data-t="stock">Stock</button>
+      <button data-t="bills">Bills</button>
+      <button data-t="wa">WhatsApp <span id="waBadge" class="badge" hidden>!</span></button>
+    </div>
+    <div class="tab" id="t-khata"></div>
+    <div class="tab" id="t-stock" hidden></div>
+    <div class="tab" id="t-bills" hidden></div>
+    <div class="tab" id="t-wa" hidden>
+      <div class="owner-link">Owner's phone view: <a href="/owner" target="_blank">open /owner</a> (approvals arrive here)</div>
+      <div id="approvals"></div>
+      <div id="outbox"></div>
+    </div>
+  </section>
+</main>
+<footer>Prototype for Build with Gemini · Gemini Live API (native audio) · Google Cloud Run · ADK + Gemini Enterprise back-office agent · WhatsApp &amp; UPI are mocked</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

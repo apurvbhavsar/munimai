@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner · MunimAI approvals</title>
+<style>
+body{margin:0;font:15px/1.4 system-ui,Roboto,Arial,sans-serif;background:#efeae2}
+.top{background:#075e54;color:#fff;padding:14px 16px;font-weight:700;display:flex;gap:10px;align-items:center}
+.top small{display:block;font-weight:400;opacity:.8;font-size:12px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#1a73e8,#7b3fe4);display:grid;place-items:center}
+#feed{padding:12px;display:flex;flex-direction:column;gap:8px;max-width:520px;margin:auto}
+.b{background:#fff;border-radius:10px;padding:10px 12px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.b .tm{font-size:11px;color:#667;text-align:right}
+.ap{border-left:4px solid #e8710a}
+.btns{display:flex;gap:8px;margin-top:10px}.btns button{flex:1;border:0;border-radius:20px;padding:10px;color:#fff;font-weight:700;font-size:15px}
+.y{background:#188038}.n{background:#c5221f}.st{font-weight:700;margin-top:6px}
+</style></head><body>
+<div class="top"><div class="av">M</div><div>MunimAI · Shop alerts<small>Owner: Ramesh bhai (demo WhatsApp view)</small></div></div>
+<div id="feed"></div>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+  const s=await (await fetch('/api/state')).json();
+  const aps=Object.fromEntries(s.approvals.map(a=>[a.id,a]));
+  const msgs=s.outbox.filter(m=>m.kind==='approval').slice().reverse();
+  document.getElementById('feed').innerHTML=msgs.length?msgs.map(m=>{const a=aps[m.approval_id]||{};
+    return `<div class="b ap">${esc(m.text)}${a.status==='pending'?`<div class="btns"><button class="y" onclick="d('${a.id}','approve')">✅ Approve</button><button class="n" onclick="d('${a.id}','reject')">❌ Reject</button></div>`:`<div class="st">${esc((a.status||'').toUpperCase())}</div>`}<div class="tm">${m.time}</div></div>`}).join(''):'<div class="b">No approval requests yet. Over-limit udhaar will appear here.</div>';
+}
+async function d(id,x){await fetch(`/api/approvals/${id}/${x}`,{method:'POST'});load()}
+setInterval(load,1500);load();
+</script></body></html>

@@ -5,7 +5,7 @@ const rupee = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
 
 let ws = null, capCtx = null, playCtx = null, worklet = null, stream = null;
 let live = false, nextPlay = 0, sources = [], lastVoiceTs = 0, awaitingReply = false, latencies = [];
-let curUser = null, curAgent = null;
+let curUser = null, curAgent = null, wantLive = false;
 
 const statusEl = $('#status');
 function setStatus(txt, cls) { statusEl.textContent = txt; statusEl.className = 'pill ' + cls; }
@@ -77,7 +77,7 @@ async function start() {
   ws.onmessage = (ev) => {
     if (typeof ev.data !== 'string') return playPcm(ev.data);
     const m = JSON.parse(ev.data);
-    if (m.type === 'ready') { live = true; setStatus('Listening', 'listen'); $('#model').textContent = m.model; $('#mic').classList.add('live'); $('#mic .lbl').textContent = 'Listening… tap to stop'; }
+    if (m.type === 'ready') { live = true; wantLive = true; setStatus('Listening', 'listen'); $('#model').textContent = m.model; $('#mic').classList.add('live'); $('#mic .lbl').textContent = 'Listening… tap to stop'; }
     else if (m.type === 'input_transcript') { append('user', m.text); awaitingReply = true; }
     else if (m.type === 'output_transcript') append('agent', m.text);
     else if (m.type === 'interrupted') { stopPlayback(); chip('↯ interrupted – listening', 'int'); curAgent = null; }
@@ -88,7 +88,11 @@ async function start() {
     else if (m.type === 'notice') chip(m.message, 'wait');
     refresh();
   };
-  ws.onclose = () => { if (live) chip('Session closed – tap the mic to reconnect', 'err'); stop(true); };
+  ws.onclose = () => {
+    const drop = wantLive;
+    stop(true);
+    if (drop) { chip('Connection dropped – reconnecting…', 'wait'); wantLive = true; setTimeout(() => start().catch(() => { wantLive = false; chip('Could not reconnect – tap the mic', 'err'); }), 800); }
+  };
   worklet.port.onmessage = (e) => {
     if (e.data.rms !== undefined) {
       const lvl = Math.min(1, e.data.rms * 6);
@@ -100,6 +104,7 @@ async function start() {
 
 function stop(fromClose) {
   live = false;
+  if (!fromClose) wantLive = false;
   if (ws && !fromClose) { try { ws.send(JSON.stringify({ type: 'audio_end' })); ws.close(); } catch (e) {} }
   ws = null;
   stopPlayback();

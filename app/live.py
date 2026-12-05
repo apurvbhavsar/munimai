@@ -23,6 +23,7 @@ IN_RATE = 16000
 
 _client: genai.Client | None = None
 SESSIONS: set["LiveBridge"] = set()
+PENDING: list[str] = []  # events that came in while no voice session was open
 
 
 def client() -> genai.Client:
@@ -78,6 +79,8 @@ class LiveBridge:
                 SESSIONS.add(self)
                 STORE.log("system", "Voice session started", MODEL)
                 await self.send_json({"type": "ready", "model": MODEL})
+                while PENDING:  # owner replied while we were reconnecting
+                    await self.notify(PENDING.pop(0))
                 up = asyncio.create_task(self._upstream())
                 down = asyncio.create_task(self._downstream())
                 done, pending = await asyncio.wait({up, down}, return_when=asyncio.FIRST_COMPLETED)
@@ -154,6 +157,9 @@ class LiveBridge:
 
 
 async def broadcast_event(text: str) -> None:
+    if not SESSIONS:
+        PENDING.append(text)
+        return
     for s in list(SESSIONS):
         try:
             await s.notify(text)

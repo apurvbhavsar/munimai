@@ -306,7 +306,7 @@ class MunimStore:
                 return {"status": "waiting_for_owner", "approval_id": d.get("approval_id")}
             if d["status"] == "needs_owner_approval":
                 ap_id = self._id("A")
-                reasons = "; ".join(e["message"] for e in d["exceptions"] if e.get("needs_owner"))
+                reasons = "; ".join(e["message"].rstrip(".") for e in d["exceptions"] if e.get("needs_owner"))
                 self.approvals[ap_id] = dict(id=ap_id, ts=_now(), draft_id=draft_id, status="pending", reason=reasons,
                                              summary=self._readback(d))
                 d["status"] = "pending_owner"; d["approval_id"] = ap_id

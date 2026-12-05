@@ -91,3 +91,11 @@ def test_rest_and_approval_flow():
     assert c.get("/api/dues?min_days_overdue=30").json()["count"] >= 2
     assert c.get("/").status_code == 200 and c.get("/owner").status_code == 200
     assert c.get("/static/app.js").status_code == 200
+
+
+def test_owner_decision_kept_until_session_reconnects():
+    import asyncio as aio
+    live.PENDING.clear(); live.SESSIONS.clear()
+    aio.run(live.broadcast_event("Owner APPROVED"))
+    assert live.PENDING == ["Owner APPROVED"]
+    live.PENDING.clear()

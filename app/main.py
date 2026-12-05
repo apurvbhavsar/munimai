@@ -25,7 +25,7 @@ def _auth(token: str | None) -> None:
         raise HTTPException(401, "bad token")
 
 
-@app.get("/healthz")
+@app.get("/health")  # /healthz is reserved on cloud run
 def health():
     return {"ok": True, "model": MODEL}
 
